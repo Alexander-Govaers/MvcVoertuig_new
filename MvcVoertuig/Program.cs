@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using MvcVoertuig.Data;
+
 namespace MvcVoertuig
 {
     public class Program
@@ -8,6 +11,10 @@ namespace MvcVoertuig
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            var connectionString = builder.Configuration.GetConnectionString("VoertuigConnection");
+
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
             var app = builder.Build();
 
@@ -29,6 +36,9 @@ namespace MvcVoertuig
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
+
+
+            SeedData.EnsureCreated(app);
 
             app.Run();
         }
